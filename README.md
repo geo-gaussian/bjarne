@@ -1,4 +1,4 @@
-# 🧹 Bjarne
+# 📐 Bjarne
 
 Bjarne is a code-quality module for geo-gaussian repositories. It is named
 after Bjarne Stroustrup, the creator of C++.
