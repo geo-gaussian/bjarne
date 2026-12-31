@@ -1,6 +1,7 @@
 {
-	"name": "sdd-template",
+	"name": "bjarne",
 	"version": "0.1.0",
+	"description": "Code-quality module for geo-gaussian repositories, named after Bjarne Stroustrup.",
 	"private": true,
 	"packageManager": "bun@1.5.0",
 	"engines": {
