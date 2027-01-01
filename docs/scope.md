@@ -4,6 +4,16 @@ Bjarne is a geo-gaussian capability module for code quality, maintainability and
 
 The module is guided by the principle that code should be able to be read and enhanced by a developer other than its original author (Dave Thomas, 2009). Deterministic checks identify measurable hotspots, while Bjarne's skills teach the judgement needed to leave code understandable to another developer.
 
+### ✨ What clean code means
+
+Bjarne Stroustrup defines clean code as code that is elegant and efficient, doing one thing well:
+
+- **Straightforward logic:** makes it hard for bugs to hide, with minimal dependencies to ease maintenance.
+- **Complete error handling:** follows an articulated strategy; abbreviated handling glosses over details such as memory leaks or race conditions.
+- **Near-optimal performance:** avoids tempting people into messy, unprincipled optimisations.
+
+His broader philosophy holds that you should never choose between clarity and speed, a principle behind C++'s zero-overhead design.
+
 ## 🎯 Purpose and status
 
 Bjarne will provide deterministic code-quality review, stable rule reporting and professor-style agent skills for consumer repositories. It complements the other modules:
