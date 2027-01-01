@@ -38,7 +38,7 @@ Bjarne is currently in the `seed` profile. Implementation begins after this scop
 
 ## 🛠️ Analyzer strategy
 
-### Initial analyzer: Lizard
+### 🦎 Initial analyzer: Lizard
 
 The initial analyzer is **Lizard**, pinning an exact release inside the module:
 
@@ -49,7 +49,7 @@ The initial analyzer is **Lizard**, pinning an exact release inside the module:
 
 Fallow and other language-specific analyzers are **deferred** for now. If they are introduced later, each rule must have a single owner per language so duplicate complexity, duplication or architecture findings are not reported by multiple tools.
 
-### Language-adapter expectations
+### 🔌 Language-adapter expectations
 
 Every adapter must document its supported languages, pinned toolchain, discovery rules, output parsing, findings mapping, thresholds, exclusions and explicit behaviour when a required tool is unavailable:
 
