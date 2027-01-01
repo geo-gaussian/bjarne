@@ -41,6 +41,9 @@ rules:
   layout:
     editorconfig:
       severity: error
+  dependencies:
+    unused:
+      severity: off
 
 adapters:
   lizard:

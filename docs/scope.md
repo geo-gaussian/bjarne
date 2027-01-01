@@ -24,6 +24,7 @@ Bjarne is currently in the `seed` profile. Implementation begins after this scop
 - File-size budgets for source, script and test files with repository baseline ratchets.
 - Language-neutral structural rules for multiline inlined programs and scripts, standalone files, and workflow or Makefile command structure.
 - `.editorconfig`-driven layout and readability conformance, including line-length ceilings, indentation, tab width, line endings, final newlines and trailing whitespace.
+- Dependency-hygiene checks for declared dependencies that are not referenced by source, tests, build configuration, scripts or runtime configuration, using pinned per-ecosystem adapters.
 - Stable Bjarne rule identifiers, severity policy, configuration parsing, baselines, deterministic report ordering and machine-readable output.
 - Adapter orchestration and normalisation of native analyzer output into Bjarne findings.
 - Professor-style engineering skills covering clear responsibility and scope, design patterns, native language capabilities, DRY, KISS and YAGNI.
@@ -31,7 +32,7 @@ Bjarne is currently in the `seed` profile. Implementation begins after this scop
 ### 🚫 Bjarne does not own
 
 - **Formatting application:** native formatters (`gofmt`, Prettier, Bun formatter, `dotnet format`) and formatter-specific options still own rewriting files. Bjarne checks `.editorconfig` conformance but does not apply formatting.
-- **Type checking, compilation and native language analysis:** native compilers, type checkers and tools such as `go vet`.
+- **Type checking, compilation and native language analysis:** native compilers, type checkers and tools such as `go vet`; unused import statements remain native errors rather than Bjarne findings.
 - **Test execution and coverage gates:** native test runners and repository CI adapters; skills may teach test-quality judgement, but Bjarne does not replace test execution or coverage thresholds.
 - **Spelling and language correctness:** Panini.
 - **Prose and document style:** Joyce. Relative Markdown link validation and README badge checks remain documentation tooling.
@@ -64,6 +65,22 @@ Bjarne owns `layout/editorconfig` (error), which enforces the effective `.editor
 - `charset`, `end_of_line`, `insert_final_newline` and `trim_trailing_whitespace`.
 
 `.editorconfig` is canonical for these values and they are not duplicated in `bjarne.yaml`; Bjarne configuration only selects rule severity, exclusions or baselines. Existing violations use the baseline ratchet. If a repository has no `.editorconfig`, the module default matches the shared `sdd-template` settings. Native formatters still rewrite files; Bjarne checks conformance and does not format.
+
+## 📦 Dependency hygiene
+
+Bjarne reserves the deferred, opt-in `dependencies/unused` rule family for unused declared dependencies. It is present in the default configuration with `severity: off` and is implemented after `v0.1.0` proves the core CLI and analyzer orchestration. It reports a dependency declared in a manifest when it is not referenced by source, tests, build configuration, scripts or runtime configuration.
+
+Detection uses one pinned adapter per ecosystem and normalises output into Bjarne findings:
+
+- **Go:** the Go toolchain's read-only `go mod tidy -diff` or a `go list`-based adapter.
+- **TypeScript/JavaScript/Bun:** `knip` or `depcheck`, with Fallow considered later under a single owner for TypeScript/JavaScript dependency findings.
+- **Python:** `deptry`.
+- **Rust:** `cargo-machete` or `cargo-udeps`.
+- **C#/.NET, C/C++, HCL:** deferred until a reliable adapter is justified; detected manifests are reported as unsupported or skipped, never silently presented as passing.
+
+Every adapter documents its supported manifests and package managers, pinned tool version, network and offline behaviour, implicit-usage handling and explicit skipped or unsupported behaviour when its toolchain is unavailable. Adapters account for plugins, framework conventions, side-effect imports, type-only packages, optional and peer dependencies, workspace packages, and tools invoked only from scripts or configuration.
+
+Baselines record existing unused dependencies by manifest and dependency name; entries may not grow, newly added unused dependencies are reported, and stale entries fail when a dependency becomes used or is removed. Findings follow the normal severity and warning-budget policy.
 
 ## 🛠️ Analyzer strategy
 
@@ -157,6 +174,9 @@ rules:
   layout:
     editorconfig:
       severity: error
+  dependencies:
+    unused:
+      severity: off
 ```
 
 - Cyclomatic complexity starts as an error at Lizard's default threshold of 15.
@@ -166,6 +186,7 @@ rules:
 - File lengths follow the `harry` and `bering` policy by default: source and script files above 400 lines and test files above 800 lines are errors. Generated files, fixtures and managed assets are excluded.
 - Function length, NLOC, parameter count, token count, nesting depth, nested control structures and duplicate detection are present in the default configuration with `severity: off`; repositories enable them by setting thresholds during the pilots.
 - `layout/editorconfig` enforces the repository `.editorconfig` settings as errors by default without duplicating those layout values in Bjarne configuration.
+- `dependencies/unused` is present as an opt-in dependency-hygiene rule with `severity: off`; its ecosystem adapters are deferred until after `v0.1.0`.
 - Legacy Lizard whitelist/forgiveness compatibility is disabled by default through `adapters.lizard.legacy-suppressions: false`.
 - Changed-file input and report output are invocation controls (`-f` internally, `--format` and `--output` at the CLI) rather than persistent configuration defaults.
 - Baselines are repository-owned and committed separately from module defaults and rule configuration. Baseline entries record existing over-limit maxima, may not grow, new violations fail, and stale entries must fail until removed. Baselines are applied before the warning budget.
@@ -179,7 +200,7 @@ Bjarne will publish concise professor-style skills for engineering judgement, in
 - responsibility and scope of functions, methods and classes;
 - appropriate design patterns and composition;
 - preferring native language capabilities over reinvented utilities;
-- avoiding duplication, unnecessary abstraction and speculative machinery;
+- avoiding duplication, unnecessary abstraction and speculative machinery, including keeping declared dependencies necessary and used;
 - avoiding multiline inlined programs, scripts and SQL queries in shell commands, workflow blocks, Makefile recipes, source strings and agent terminal commands;
 - keeping workflows and Makefile recipes to single standalone command invocations;
 - respecting file-size budgets and `.editorconfig` layout settings, including line length, indentation and tab width;
@@ -204,6 +225,7 @@ Skills are guidance and prevention; deterministic checks and actions remain the 
 ## 🌱 Deferred decisions
 
 - Fallow integration and TypeScript/JavaScript graph analysis.
+- Dependency-hygiene adapters and enabling `dependencies/unused` beyond its opt-in rule contract.
 - Shell, Terraform/HCL and Pascal adapters.
 - AI/LLM code review services and automated code-review bots.
 - Automatic fix mode.
