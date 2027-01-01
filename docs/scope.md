@@ -2,6 +2,8 @@
 
 Bjarne is a geo-gaussian capability module for code quality, maintainability and engineering practice. It is named after Bjarne Stroustrup, the creator of C++. This document records the agreed initial scope from SDD-023 before implementation begins.
 
+The module is guided by the principle that code should be able to be read and enhanced by a developer other than its original author (Dave Thomas, 2009). Deterministic checks identify measurable hotspots, while Bjarne's skills teach the judgement needed to leave code understandable to another developer.
+
 ## 🎯 Purpose and status
 
 Bjarne will provide deterministic code-quality review, stable rule reporting and professor-style agent skills for consumer repositories. It complements the other modules:
