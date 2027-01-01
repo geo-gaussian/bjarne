@@ -1,5 +1,8 @@
 version: 1
 
+warnings:
+  budget: 2
+
 rules:
   complexity:
     cyclomatic:

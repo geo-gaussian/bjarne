@@ -96,6 +96,12 @@ Bjarne produces two canonical report serialisations from the same internal findi
 
 `--output <path>` supports saving either format for CI. GitHub can upload the SARIF report through the code-scanning upload action when repository visibility and plan permit it. Forgejo and Codeberg have no native SARIF ingestion as of this scope; they use text output, exit codes and optional SARIF artefacts until such support exists. YAML remains the configuration format only and is not a report format.
 
+## 🚦 Warning budget
+
+Bjarne applies an aggregate warning budget across all rules and adapters, following the policy already used by `terraform-provider-pfsense-nexus`: the default allows at most **two active warning findings** across the whole review. A third warning turns the review verdict into a failure with a warning-budget policy error and non-zero exit code. The individual findings remain warnings in the detailed report, while the aggregate budget controls the gate.
+
+The budget is applied after configuration, suppressions and baseline filtering, so it counts the warnings a developer is actually expected to address. Errors always fail regardless of the warning budget. A repository may raise, lower or disable the budget through `warnings.budget`; the budget is an aggregate count, not a per-file or per-rule limit.
+
 ## ⚙️ Configuration and defaults
 
 Module defaults live in `config/bjarne.yaml` and ship with each pinned release. Repositories may add an optional root `bjarne.yaml`; configuration precedence is module defaults, then repository configuration, then CLI overrides such as `--config`.
@@ -119,6 +125,7 @@ rules:
 - Legacy Lizard whitelist/forgiveness compatibility is disabled by default through `adapters.lizard.legacy-suppressions: false`.
 - Changed-file input and report output are invocation controls (`-f` internally, `--format` and `--output` at the CLI) rather than persistent configuration defaults.
 - Baselines are repository-owned and committed separately from module defaults and rule configuration.
+- The default aggregate warning budget is `warnings.budget: 2`; see [Warning budget](#-warning-budget).
 - Repository configuration contains only deviations; consumers MUST NOT copy module defaults or analyzer configuration.
 
 ## 🤖 Agent skills
