@@ -46,6 +46,17 @@ branch protection or a ruleset to require the `lint` status check.
   baseline and optional rules, and the language-adapter contract including Go,
   TypeScript/Node and Bun, C#/.NET, Shell, C/C++, Terraform and documentation.
 
+## 🧑‍🏫 Agent Skills
+
+Bjarne publishes professor-style engineering skills from
+`skills/<skill-name>/SKILL.md` following the shared
+[module conventions](https://github.com/geo-gaussian/.github/blob/main/MODULES.md#-agent-skills).
+Initial skill authoring is tracked in
+[BJRN-009](https://github.com/geo-gaussian/bjarne/issues/9). Consumer skills
+install under `.agents/skills/bjarne-<skill-name>/`. Skills teach judgement,
+reference `bjarne review --root .`, `bjarne.yaml` and `actions/review`, and do
+not replace deterministic checks.
+
 ## 🧩 Modules
 
 - [MODULES.md](https://github.com/geo-gaussian/.github/blob/main/MODULES.md)
