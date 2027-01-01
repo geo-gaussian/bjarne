@@ -5,8 +5,9 @@ after Bjarne Stroustrup, the creator of C++.
 
 ## 🚧 Status
 
-This repository is in the `seed` profile. The module scope, language adapters
-and local CLI contract are being defined in
+This repository is in the `seed` profile. The initial module scope, analyzer
+choice, CLI contract, default configuration and pilot plan are recorded in
+[`docs/scope.md`](./docs/scope.md) from
 [SDD-023](https://github.com/geo-gaussian/sdd-template/issues/23).
 
 ## 🚀 Getting Started

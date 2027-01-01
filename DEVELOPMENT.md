@@ -25,7 +25,7 @@ and commit the updated `bun.lock`.
 | :------------------------- | :------------------------------------------------------------------ |
 | `bun run lint`             | Check formatting, code, project configuration and TypeScript types. |
 | `bun run lint:format`      | Check supported files with the Bun formatter.                       |
-| `bun run lint:code`        | Check JavaScript and TypeScript with the Bun built-in linter.       |
+| `bun run lint:code`        | Check TypeScript with the Bun built-in linter.                      |
 | `bun run validate:project` | Validate the root `project.yaml`.                                   |
 | `bun run lint:types`       | Type-check TypeScript files included by `tsconfig.json`.            |
 | `bun run format`           | Apply the Bun formatter to supported files.                         |
