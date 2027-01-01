@@ -51,6 +51,16 @@ The initial analyzer is **Lizard**, pinning an exact release inside the module:
 
 Fallow and other language-specific analyzers are **deferred** for now. If they are introduced later, each rule must have a single owner per language so duplicate complexity, duplication or architecture findings are not reported by multiple tools.
 
+### 🧰 Early Lizard capabilities
+
+The initial Bjarne adapter will use these Lizard capabilities early:
+
+- **Nesting metrics:** nesting depth through `-END`/`--ND` and nested control structures through `-ENS`/`--NS`, available as opt-in severity rules.
+- **Duplicate-code detection:** Lizard clone detection through `-Eduplicate`, opt-in and disabled wherever another analyzer owns duplication for the same language.
+- **Changed-file input:** `-f <file-list>` to review a generated changed-file list while retaining full-repository baselines.
+- **Structured outputs:** `--csv` as the primary parser input, with Checkstyle or XML output available where CI consumers need them.
+- **Narrow legacy suppressions:** `-W whitelizard.txt` and `lizard forgives` comments are adapter-level compatibility only; new suppressions belong in Bjarne configuration and baselines.
+
 ### 🔌 Language-adapter expectations
 
 Every adapter must document its supported languages, pinned toolchain, discovery rules, output parsing, findings mapping, thresholds, exclusions and explicit behaviour when a required tool is unavailable:
@@ -70,10 +80,21 @@ bjarne review --root <repository>
 
 - Read-only by default; no automatic fixes.
 - Optional `--config <path>` selects an explicit repository configuration relative to the repository root.
+- `--format text|sarif` selects the output format; `text` is the default and `sarif` emits SARIF 2.1.0.
+- Optional `--output <path>` writes the selected report to that path instead of stdout. Relative paths resolve from the repository root; absolute paths are allowed; missing parent directories are created. Exit status still reflects findings.
 - Deterministic diagnostics with stable rule identifiers, locations and severities.
 - Exit codes: `0` clean, `1` findings or failed gate, `2` invalid input/configuration or unavailable analyzer.
 - Baseline support for incremental adoption of existing findings.
 - The shared hook dispatcher and `MODULES.md` command convention must support module-specific commands (`panini check`, `bjarne review`) before Bjarne is registered as a hook module.
+
+## 📄 Report formats
+
+Bjarne produces two canonical report serialisations from the same internal findings model:
+
+- **Text:** default human-readable summary and findings with stable ordering, locations, rule identifiers, severities and metric details.
+- **SARIF 2.1.0:** machine-readable report with Bjarne tool metadata, stable rule catalogue, `error`/`warning`/`note` mapping, file URIs, line regions, metric properties and deterministic finding order. It MUST validate against the SARIF 2.1.0 schema and avoid timestamps or environment-specific absolute paths.
+
+`--output <path>` supports saving either format for CI. GitHub can upload the SARIF report through the code-scanning upload action when repository visibility and plan permit it. Forgejo and Codeberg have no native SARIF ingestion as of this scope; they use text output, exit codes and optional SARIF artefacts until such support exists. YAML remains the configuration format only and is not a report format.
 
 ## ⚙️ Configuration and defaults
 
@@ -94,7 +115,7 @@ rules:
 
 - Cyclomatic complexity starts as an error at Lizard's default threshold of 15.
 - Cognitive complexity starts as a warning at threshold 20 while pilot data calibrates the default.
-- Function length, NLOC, parameter count, token count and duplicate detection are available through Lizard but disabled by default until the pilots justify thresholds.
+- Function length, NLOC, parameter count, token count, nesting metrics and duplicate detection are available through Lizard but disabled by default until the pilots justify thresholds.
 - Baselines are repository-owned and committed separately from module defaults and rule configuration.
 - Repository configuration contains only deviations; consumers MUST NOT copy module defaults or analyzer configuration.
 
@@ -130,7 +151,7 @@ Skills are guidance and prevention; deterministic checks and actions remain the 
 - Shell, Terraform/HCL and Pascal adapters.
 - AI/LLM code review services and automated code-review bots.
 - Automatic fix mode.
-- Additional Lizard metrics beyond the initial default complexity rules.
+- Additional Lizard metrics beyond the early capability set.
 
 ## 🔗 Related documents
 

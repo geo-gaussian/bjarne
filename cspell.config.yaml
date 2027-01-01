@@ -2,9 +2,12 @@ version: '0.2'
 
 words:
   - BJRN
+  - Eduplicate
   - NLOC
+  - SARIF
   - analyzer
   - analyzers
+  - sarif
   - Bjarne
   - Stroustrup
   - bernays
