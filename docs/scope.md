@@ -21,31 +21,49 @@ Bjarne is currently in the `seed` profile. Implementation begins after this scop
 ### ✅ Bjarne owns
 
 - Code structure and maintainability checks, including function complexity, function length, NLOC, parameter count, token count and duplicate-code detection through its analyzer adapter.
-- Language-neutral structural rules such as flagging multiline inlined programs and scripts, enforcing standalone files for programs and scripts, and configurable file-size budgets.
+- File-size budgets for source, script and test files with repository baseline ratchets.
+- Language-neutral structural rules for multiline inlined programs and scripts, standalone files, and workflow or Makefile command structure.
+- `.editorconfig`-driven layout and readability conformance, including line-length ceilings, indentation, tab width, line endings, final newlines and trailing whitespace.
 - Stable Bjarne rule identifiers, severity policy, configuration parsing, baselines, deterministic report ordering and machine-readable output.
 - Adapter orchestration and normalisation of native analyzer output into Bjarne findings.
 - Professor-style engineering skills covering clear responsibility and scope, design patterns, native language capabilities, DRY, KISS and YAGNI.
 
 ### 🚫 Bjarne does not own
 
-- **Formatting:** native formatters (`gofmt`, Prettier, Bun formatter, `dotnet format`, EditorConfig) and formatting checks.
-- **Type checking and compilation:** native compilers and type checkers.
-- **Test execution and coverage gates:** native test runners and repository CI adapters; skills may teach test-quality judgement, but Bjarne does not replace test execution.
+- **Formatting application:** native formatters (`gofmt`, Prettier, Bun formatter, `dotnet format`) and formatter-specific options still own rewriting files. Bjarne checks `.editorconfig` conformance but does not apply formatting.
+- **Type checking, compilation and native language analysis:** native compilers, type checkers and tools such as `go vet`.
+- **Test execution and coverage gates:** native test runners and repository CI adapters; skills may teach test-quality judgement, but Bjarne does not replace test execution or coverage thresholds.
 - **Spelling and language correctness:** Panini.
-- **Prose and document style:** Joyce.
-- **Sensitive-information or security auditing:** the separate security-audit module.
+- **Prose and document style:** Joyce. Relative Markdown link validation and README badge checks remain documentation tooling.
+- **Sensitive-information or security auditing:** the separate security-audit module, including dependency audits and secret-pattern scanning.
 - **Document rendering and PDF generation:** Gutenberg.
-- **Ticket, phase, pull-request and repository-process automation:** `sdd-template` and `.github`.
+- **Ticket, phase, pull-request and repository-process automation:** `sdd-template` and `.github`, including pull-request size and description checks, stack gates, phase audits and ticket hygiene.
+- **Release and CI operations:** release-bundle verification, release-tag helpers, CI status verification and platform build matrices.
 - **AI/LLM code-review services and PR comment bots:** out of scope for the initial module; Bjarne remains deterministic and requires no API keys or paid review service.
 
 ## 🧱 Structural rules
 
-Bjarne owns language-neutral structural rules that do not depend on Lizard. The first is `structure/inlined-script`, enabled as an error by default:
+Bjarne owns language-neutral structural rules that do not depend on Lizard, promoted from the existing `harry` and `bering` quality-check policies:
 
-- It flags multiline programs or scripts inlined into shell commands, CI workflow `run:` blocks, strings in other languages or agent terminal commands.
-- Programs, scripts, configuration and fixtures must live in standalone files in their own language; dynamic values are passed as arguments, environment variables or supported configuration settings.
-- Single-line commands and trivial one-liners are not flagged; the rule targets multiline embedded program bodies.
-- Repositories may configure explicit exceptions where a tool requires an inline block, but new exceptions must be reviewable in repository configuration rather than hidden in code.
+- **`structure/inlined-script` (error):** flags multiline programs or scripts inlined into shell commands, CI workflow `run:` blocks, Makefile recipes, strings in other languages or agent terminal commands. The program list includes shell interpreters, `awk`, `sed`, `jq` and SQL query programs.
+  - Single-line command invocations, one-line filters such as `awk` or `sed`, and one-line SQL queries may remain inline.
+  - Multiline interpreter programs, filters, SQL queries, heredocs, line continuations and shell control blocks must live in standalone files in their own language and be invoked by path or the equivalent `-f` file option.
+  - Dynamic values are passed as arguments, environment variables or supported configuration settings.
+  - The rule also flags shebangs and multiline program or build text embedded in Go source and equivalent embedded strings in other languages.
+  - Spec Kit-managed scripts are exempt; any other exception must be reviewable in repository configuration.
+- **`structure/automation-command` (error):** workflow `run:` steps and Makefile recipes must invoke one standalone command or script. Workflow `run:` block scalars (`|` or `>`), shell command chaining with `&&`, `||` or `;`, Makefile line continuations, heredocs and inline shell control blocks are rejected.
+
+## 🎨 Layout and readability
+
+The repository `.editorconfig` is the canonical source for language-neutral layout and readability settings, using the shared `sdd-template` configuration: 120-column lines in general, `max_line_length = off` for Markdown and lock files, tab indentation by default, spaces for YAML, `indent_size` and `tab_width` of 2, UTF-8, LF line endings, final newlines and trailing-whitespace trimming (with the `LICENSE` exception).
+
+Bjarne owns `layout/editorconfig` (error), which enforces the effective `.editorconfig` properties for project-owned files:
+
+- `max_line_length`, with `off` disabling the limit and tabs expanded using `tab_width`;
+- `indent_style`, `indent_size` and `tab_width`;
+- `charset`, `end_of_line`, `insert_final_newline` and `trim_trailing_whitespace`.
+
+`.editorconfig` is canonical for these values and they are not duplicated in `bjarne.yaml`; Bjarne configuration only selects rule severity, exclusions or baselines. Existing violations use the baseline ratchet. If a repository has no `.editorconfig`, the module default matches the shared `sdd-template` settings. Native formatters still rewrite files; Bjarne checks conformance and does not format.
 
 ## 🛠️ Analyzer strategy
 
@@ -113,7 +131,7 @@ The budget is applied after configuration, suppressions and baseline filtering, 
 
 ## ⚙️ Configuration and defaults
 
-Module defaults live in `config/bjarne.yaml` and ship with each pinned release. Repositories may add an optional root `bjarne.yaml`; configuration precedence is module defaults, then repository configuration, then CLI overrides such as `--config`.
+Module defaults live in `config/bjarne.yaml` and ship with each pinned release. Repositories may add an optional root `bjarne.yaml`; configuration precedence is module defaults, then repository configuration, then CLI overrides such as `--config`. Layout values are read from the repository `.editorconfig` as described in [Layout and readability](#-layout-and-readability), while Bjarne configuration controls rule severity, exclusions and baselines.
 
 The initial default rules are:
 
@@ -126,18 +144,31 @@ rules:
     cognitive:
       severity: warn
       threshold: 20
+  file:
+    length:
+      severity: error
+      threshold: 400
+      test-threshold: 800
   structure:
     inlined-script:
+      severity: error
+    automation-command:
+      severity: error
+  layout:
+    editorconfig:
       severity: error
 ```
 
 - Cyclomatic complexity starts as an error at Lizard's default threshold of 15.
 - Cognitive complexity starts as a warning at threshold 20 while pilot data calibrates the default.
-- Multiline inlined programs and scripts are flagged as an error by default through `structure/inlined-script`.
+- Multiline inlined programs and scripts, including SQL queries, are flagged as an error by default through `structure/inlined-script`; single-line commands, filters and SQL queries remain allowed.
+- Workflow `run:` steps and Makefile recipes are checked for single-command structure by `structure/automation-command`.
+- File lengths follow the `harry` and `bering` policy by default: source and script files above 400 lines and test files above 800 lines are errors. Generated files, fixtures and managed assets are excluded.
 - Function length, NLOC, parameter count, token count, nesting depth, nested control structures and duplicate detection are present in the default configuration with `severity: off`; repositories enable them by setting thresholds during the pilots.
+- `layout/editorconfig` enforces the repository `.editorconfig` settings as errors by default without duplicating those layout values in Bjarne configuration.
 - Legacy Lizard whitelist/forgiveness compatibility is disabled by default through `adapters.lizard.legacy-suppressions: false`.
 - Changed-file input and report output are invocation controls (`-f` internally, `--format` and `--output` at the CLI) rather than persistent configuration defaults.
-- Baselines are repository-owned and committed separately from module defaults and rule configuration.
+- Baselines are repository-owned and committed separately from module defaults and rule configuration. Baseline entries record existing over-limit maxima, may not grow, new violations fail, and stale entries must fail until removed. Baselines are applied before the warning budget.
 - The default aggregate warning budget is `warnings.budget: 2`; see [Warning budget](#-warning-budget).
 - Repository configuration contains only deviations; consumers MUST NOT copy module defaults or analyzer configuration.
 
@@ -149,7 +180,9 @@ Bjarne will publish concise professor-style skills for engineering judgement, in
 - appropriate design patterns and composition;
 - preferring native language capabilities over reinvented utilities;
 - avoiding duplication, unnecessary abstraction and speculative machinery;
-- avoiding multiline inlined programs and scripts in shell commands, workflow blocks, source strings and agent terminal commands;
+- avoiding multiline inlined programs, scripts and SQL queries in shell commands, workflow blocks, Makefile recipes, source strings and agent terminal commands;
+- keeping workflows and Makefile recipes to single standalone command invocations;
+- respecting file-size budgets and `.editorconfig` layout settings, including line length, indentation and tab width;
 - distinguishing enforced findings from advisory review judgement.
 
 Skills are guidance and prevention; deterministic checks and actions remain the enforcement layer. Skills will be distributed through the `.agents/skills` contract from SDD-032 once that contract is agreed, with module-prefixed names and concise, context-efficient content.

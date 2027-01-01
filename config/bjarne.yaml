@@ -28,8 +28,18 @@ rules:
       severity: off
   duplication:
     severity: off
+  file:
+    length:
+      severity: error
+      threshold: 400
+      test-threshold: 800
   structure:
     inlined-script:
+      severity: error
+    automation-command:
+      severity: error
+  layout:
+    editorconfig:
       severity: error
 
 adapters:
