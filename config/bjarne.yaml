@@ -28,6 +28,9 @@ rules:
       severity: off
   duplication:
     severity: off
+  structure:
+    inlined-script:
+      severity: error
 
 adapters:
   lizard:

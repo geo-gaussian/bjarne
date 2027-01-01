@@ -21,7 +21,7 @@ Bjarne is currently in the `seed` profile. Implementation begins after this scop
 ### ✅ Bjarne owns
 
 - Code structure and maintainability checks, including function complexity, function length, NLOC, parameter count, token count and duplicate-code detection through its analyzer adapter.
-- Language-neutral structural rules such as enforcing standalone files for programs and scripts, and configurable file-size budgets.
+- Language-neutral structural rules such as flagging multiline inlined programs and scripts, enforcing standalone files for programs and scripts, and configurable file-size budgets.
 - Stable Bjarne rule identifiers, severity policy, configuration parsing, baselines, deterministic report ordering and machine-readable output.
 - Adapter orchestration and normalisation of native analyzer output into Bjarne findings.
 - Professor-style engineering skills covering clear responsibility and scope, design patterns, native language capabilities, DRY, KISS and YAGNI.
@@ -37,6 +37,15 @@ Bjarne is currently in the `seed` profile. Implementation begins after this scop
 - **Document rendering and PDF generation:** Gutenberg.
 - **Ticket, phase, pull-request and repository-process automation:** `sdd-template` and `.github`.
 - **AI/LLM code-review services and PR comment bots:** out of scope for the initial module; Bjarne remains deterministic and requires no API keys or paid review service.
+
+## 🧱 Structural rules
+
+Bjarne owns language-neutral structural rules that do not depend on Lizard. The first is `structure/inlined-script`, enabled as an error by default:
+
+- It flags multiline programs or scripts inlined into shell commands, CI workflow `run:` blocks, strings in other languages or agent terminal commands.
+- Programs, scripts, configuration and fixtures must live in standalone files in their own language; dynamic values are passed as arguments, environment variables or supported configuration settings.
+- Single-line commands and trivial one-liners are not flagged; the rule targets multiline embedded program bodies.
+- Repositories may configure explicit exceptions where a tool requires an inline block, but new exceptions must be reviewable in repository configuration rather than hidden in code.
 
 ## 🛠️ Analyzer strategy
 
@@ -117,10 +126,14 @@ rules:
     cognitive:
       severity: warn
       threshold: 20
+  structure:
+    inlined-script:
+      severity: error
 ```
 
 - Cyclomatic complexity starts as an error at Lizard's default threshold of 15.
 - Cognitive complexity starts as a warning at threshold 20 while pilot data calibrates the default.
+- Multiline inlined programs and scripts are flagged as an error by default through `structure/inlined-script`.
 - Function length, NLOC, parameter count, token count, nesting depth, nested control structures and duplicate detection are present in the default configuration with `severity: off`; repositories enable them by setting thresholds during the pilots.
 - Legacy Lizard whitelist/forgiveness compatibility is disabled by default through `adapters.lizard.legacy-suppressions: false`.
 - Changed-file input and report output are invocation controls (`-f` internally, `--format` and `--output` at the CLI) rather than persistent configuration defaults.
@@ -136,6 +149,7 @@ Bjarne will publish concise professor-style skills for engineering judgement, in
 - appropriate design patterns and composition;
 - preferring native language capabilities over reinvented utilities;
 - avoiding duplication, unnecessary abstraction and speculative machinery;
+- avoiding multiline inlined programs and scripts in shell commands, workflow blocks, source strings and agent terminal commands;
 - distinguishing enforced findings from advisory review judgement.
 
 Skills are guidance and prevention; deterministic checks and actions remain the enforcement layer. Skills will be distributed through the `.agents/skills` contract from SDD-032 once that contract is agreed, with module-prefixed names and concise, context-efficient content.
