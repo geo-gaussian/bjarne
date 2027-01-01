@@ -2,6 +2,9 @@ version: '0.2'
 
 words:
   - BJRN
+  - NLOC
+  - analyzer
+  - analyzers
   - Bjarne
   - Stroustrup
   - bernays

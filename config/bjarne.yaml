@@ -1,0 +1,10 @@
+version: 1
+
+rules:
+  complexity:
+    cyclomatic:
+      severity: error
+      threshold: 15
+    cognitive:
+      severity: warn
+      threshold: 20
