@@ -8,3 +8,24 @@ rules:
     cognitive:
       severity: warn
       threshold: 20
+    nesting-depth:
+      severity: off
+    nested-control:
+      severity: off
+  function:
+    length:
+      severity: off
+    nloc:
+      severity: off
+  parameters:
+    count:
+      severity: off
+  tokens:
+    count:
+      severity: off
+  duplication:
+    severity: off
+
+adapters:
+  lizard:
+    legacy-suppressions: false

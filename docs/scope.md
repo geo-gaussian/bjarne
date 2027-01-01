@@ -115,7 +115,9 @@ rules:
 
 - Cyclomatic complexity starts as an error at Lizard's default threshold of 15.
 - Cognitive complexity starts as a warning at threshold 20 while pilot data calibrates the default.
-- Function length, NLOC, parameter count, token count, nesting metrics and duplicate detection are available through Lizard but disabled by default until the pilots justify thresholds.
+- Function length, NLOC, parameter count, token count, nesting depth, nested control structures and duplicate detection are present in the default configuration with `severity: off`; repositories enable them by setting thresholds during the pilots.
+- Legacy Lizard whitelist/forgiveness compatibility is disabled by default through `adapters.lizard.legacy-suppressions: false`.
+- Changed-file input and report output are invocation controls (`-f` internally, `--format` and `--output` at the CLI) rather than persistent configuration defaults.
 - Baselines are repository-owned and committed separately from module defaults and rule configuration.
 - Repository configuration contains only deviations; consumers MUST NOT copy module defaults or analyzer configuration.
 
