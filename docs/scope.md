@@ -35,6 +35,8 @@ Bjarne is currently in the `seed` profile. Implementation begins after this scop
 - Language-neutral structural rules for multiline inlined programs and scripts, standalone files, and workflow or Makefile command structure.
 - `.editorconfig`-driven layout and readability conformance, including line-length ceilings, indentation, tab width, line endings, final newlines and trailing whitespace.
 - Dependency-hygiene checks for declared dependencies that are not referenced by source, tests, build configuration, scripts or runtime configuration, using pinned per-ecosystem adapters.
+- Opt-in native-idiom opportunity suggestions for Go, TypeScript and Python through language-aware adapters.
+- Scheduled full-repository review profiles, stable finding fingerprints for deduplication, and delegation of ticket publishing to `.github`.
 - Stable Bjarne rule identifiers, severity policy, configuration parsing, baselines, deterministic report ordering and machine-readable output.
 - Adapter orchestration and normalisation of native analyzer output into Bjarne findings.
 - Professor-style engineering skills covering clear responsibility and scope, design patterns, native language capabilities, DRY, KISS and YAGNI.
@@ -48,7 +50,7 @@ Bjarne is currently in the `seed` profile. Implementation begins after this scop
 - **Prose and document style:** Joyce. Relative Markdown link validation and README badge checks remain documentation tooling.
 - **Sensitive-information or security auditing:** the separate security-audit module, including dependency audits and secret-pattern scanning.
 - **Document rendering and PDF generation:** Gutenberg.
-- **Ticket, phase, pull-request and repository-process automation:** `sdd-template` and `.github`, including pull-request size and description checks, stack gates, phase audits and ticket hygiene.
+- **Ticket, phase, pull-request and repository-process automation:** `sdd-template` and `.github`, including pull-request size and description checks, stack gates, phase audits, ticket hygiene and issue creation. Bjarne delegates ticket publishing from scheduled reviews to the `.github` findings publisher and never calls issue APIs directly.
 - **Release and CI operations:** release-bundle verification, release-tag helpers, CI status verification and platform build matrices.
 - **AI/LLM code-review services and PR comment bots:** out of scope for the initial module; Bjarne remains deterministic and requires no API keys or paid review service.
 
@@ -83,7 +85,7 @@ Bjarne reserves the deferred, opt-in `dependencies/unused` rule family for unuse
 Detection uses one pinned adapter per ecosystem and normalises output into Bjarne findings:
 
 - **Go:** the Go toolchain's read-only `go mod tidy -diff` or a `go list`-based adapter.
-- **TypeScript/JavaScript/Bun:** `knip` or `depcheck`, with Fallow considered later under a single owner for TypeScript/JavaScript dependency findings.
+- **TypeScript/Bun:** `knip` or `depcheck`, with Fallow considered later under a single owner for TypeScript dependency findings.
 - **Python:** `deptry`.
 - **Rust:** `cargo-machete` or `cargo-udeps`.
 - **C#/.NET, C/C++, HCL:** deferred until a reliable adapter is justified; detected manifests are reported as unsupported or skipped, never silently presented as passing.
@@ -92,6 +94,16 @@ Every adapter documents its supported manifests and package managers, pinned too
 
 Baselines record existing unused dependencies by manifest and dependency name; entries may not grow, newly added unused dependencies are reported, and stale entries fail when a dependency becomes used or is removed. Findings follow the normal severity and warning-budget policy.
 
+## 🧠 Native idiom opportunities
+
+Bjarne reserves the opt-in `idioms/native-opportunity` rule family for hand-written constructs that can be replaced by a native language capability, such as a Go loop searching a slice that could use `slices.Contains`. It is present in the default configuration with `severity: off`, produces advisory findings rather than gate errors, and has no automatic fixes in the initial implementation.
+
+- Initial language adapters are Go, TypeScript and Python only.
+- Findings identify the location, language, current pattern, suggested native capability, confidence and rationale using deterministic ordering and stable rule identifiers.
+- Detection must be AST-aware and type-aware, respecting language and standard-library versions, imports and build constraints, and confirming semantic equivalence including side effects, ordering, mutation, short-circuiting, custom equality and error handling. Pattern matching alone is insufficient.
+- Existing modernisation analyzers may be used through adapters where they meet the contract; Bjarne normalises their findings and does not duplicate native compiler or type-checker errors.
+- Start with a small, tested, high-confidence pattern set and expand it only after pilots demonstrate acceptable precision. The professor-style skill teaches the broader preference for native language capabilities.
+
 ## 🛠️ Analyzer strategy
 
 ### 🦎 Initial analyzer: Lizard
@@ -99,7 +111,7 @@ Baselines record existing unused dependencies by manifest and dependency name; e
 The initial analyzer is **Lizard**, pinning an exact release inside the module:
 
 - It provides cross-language function metrics: cyclomatic complexity (CCN), cognitive complexity (CogC through its extension), NLOC, function length, parameter count and token count.
-- It supports the organisation's current and expected code stacks including Go, TypeScript/JavaScript, C#, C/C++, Python and Rust.
+- It supports the organisation's current and expected code stacks including Go, TypeScript, C#, C/C++, Python and Rust.
 - It supports CSV, XML and Checkstyle-compatible output that Bjarne can parse into stable findings.
 - Lizard is MIT licensed and requires Python 3.8 or later; Bjarne documents and verifies the prerequisite and reports missing or incompatible Lizard versions explicitly.
 
@@ -119,7 +131,7 @@ The initial Bjarne adapter will use these Lizard capabilities early:
 
 Every adapter must document its supported languages, pinned toolchain, discovery rules, output parsing, findings mapping, thresholds, exclusions and explicit behaviour when a required tool is unavailable:
 
-- **Go, TypeScript/JavaScript and Bun, C#, C/C++, Python, Rust:** Lizard is the initial shared analyzer for supported language constructs.
+- **Go, TypeScript/Bun, C#, C/C++, Python, Rust:** Lizard is the initial shared analyzer for supported language constructs.
 - **Shell:** not supported by Lizard; use language-neutral Bjarne rules first, with a future ShellCheck/native adapter if pilot needs justify it.
 - **Terraform/HCL and Pascal:** not supported by Lizard; deferred until a native adapter or custom reader is justified by a pilot.
 - Detected languages with no enabled adapter MUST be reported as skipped or unsupported, not silently presented as passing.
@@ -139,6 +151,7 @@ bjarne review --root <repository>
 - Deterministic diagnostics with stable rule identifiers, locations and severities.
 - Exit codes: `0` clean, `1` findings or failed gate, `2` invalid input/configuration or unavailable analyzer.
 - Baseline support for incremental adoption of existing findings.
+- Scheduled audit invocation can include baselined findings with `--include-baselined`; normal commit and CI gate filtering respects baselines by default.
 - The shared hook dispatcher and `MODULES.md` command convention must support module-specific commands (`panini check`, `bjarne review`) before Bjarne is registered as a hook module.
 
 ## 📄 Report formats
@@ -146,7 +159,7 @@ bjarne review --root <repository>
 Bjarne produces two canonical report serialisations from the same internal findings model:
 
 - **Text:** default human-readable summary and findings with stable ordering, locations, rule identifiers, severities and metric details.
-- **SARIF 2.1.0:** machine-readable report with Bjarne tool metadata, stable rule catalogue, `error`/`warning`/`note` mapping, file URIs, line regions, metric properties and deterministic finding order. It MUST validate against the SARIF 2.1.0 schema and avoid timestamps or environment-specific absolute paths.
+- **SARIF 2.1.0:** machine-readable report with Bjarne tool metadata, stable rule catalogue, `error`/`warning`/`note` mapping, file URIs, line regions, metric properties, stable `partialFingerprints` and deterministic finding order. Fingerprints are independent of line-number shifts so scheduled reviews can deduplicate findings across runs. It MUST validate against the SARIF 2.1.0 schema and avoid timestamps or environment-specific absolute paths.
 
 `--output <path>` supports saving either format for CI. GitHub can upload the SARIF report through the code-scanning upload action when repository visibility and plan permit it. Forgejo and Codeberg have no native SARIF ingestion as of this scope; they use text output, exit codes and optional SARIF artefacts until such support exists. YAML remains the configuration format only and is not a report format.
 
@@ -155,6 +168,17 @@ Bjarne produces two canonical report serialisations from the same internal findi
 Bjarne applies an aggregate warning budget across all rules and adapters, following the policy already used by `terraform-provider-pfsense-nexus`: the default allows at most **two active warning findings** across the whole review. A third warning turns the review verdict into a failure with a warning-budget policy error and non-zero exit code. The individual findings remain warnings in the detailed report, while the aggregate budget controls the gate.
 
 The budget is applied after configuration, suppressions and baseline filtering, so it counts the warnings a developer is actually expected to address. Errors always fail regardless of the warning budget. A repository may raise, lower or disable the budget through `warnings.budget`; the budget is an aggregate count, not a per-file or per-rule limit.
+
+## 🗓️ Scheduled reviews
+
+Bjarne supports an opt-in proactive review mode that runs the full repository on a schedule, separate from commit and CI delta gates. It reuses the same CLI, rules, canonical reports and deterministic findings model.
+
+- **Cadence:** the reusable scheduled-review workflow and per-repository schedule stub default to weekly. Repositories may configure daily, weekly or monthly runs, with manual workflow dispatch and concurrency protection so overlapping runs do not start.
+- **Scope:** scheduled audits review the whole repository, including findings recorded in repository baselines by default through `--include-baselined`; explicit accepted exceptions remain excluded. Normal commit and CI gating continues to respect baselines.
+- **Stable identity:** every finding carries a stable fingerprint based on rule ID, repository-relative path, symbol or function and relevant metric key, independent of line-number shifts, and included in SARIF `partialFingerprints`.
+- **Ticket publishing:** Bjarne never calls issue APIs directly. Its scheduled workflow invokes the `.github` findings publisher action or reusable workflow at a pinned immutable tag, passing the SARIF report. `.github` owns issue creation, deduplication, updates, title conventions, labels, project-board integration and lifecycle.
+- **Issue policy:** the default is one deduplicated issue per finding keyed by fingerprint. Grouping by rule, file or summary and per-run caps are configurable. Repeated runs update existing issues instead of creating duplicates, and rules with `severity: off` produce no findings or tickets.
+- **Safety:** scheduled workflows run from the default branch with least-privilege permissions, pinned actions, escaped finding content and no secrets in issue bodies. Bjarne rollout starts with a dry-run report artefact pilot before ticket creation is enabled.
 
 ## ⚙️ Configuration and defaults
 
@@ -187,6 +211,9 @@ rules:
   dependencies:
     unused:
       severity: off
+  idioms:
+    native-opportunity:
+      severity: off
 ```
 
 - Cyclomatic complexity starts as an error at Lizard's default threshold of 15.
@@ -197,6 +224,7 @@ rules:
 - Function length, NLOC, parameter count, token count, nesting depth, nested control structures and duplicate detection are present in the default configuration with `severity: off`; repositories enable them by setting thresholds during the pilots.
 - `layout/editorconfig` enforces the repository `.editorconfig` settings as errors by default without duplicating those layout values in Bjarne configuration.
 - `dependencies/unused` is present as an opt-in dependency-hygiene rule with `severity: off`; its ecosystem adapters are deferred until after `v0.1.0`.
+- `idioms/native-opportunity` is an opt-in advisory rule with `severity: off` and initial adapters for Go, TypeScript and Python only.
 - Legacy Lizard whitelist/forgiveness compatibility is disabled by default through `adapters.lizard.legacy-suppressions: false`.
 - Changed-file input and report output are invocation controls (`-f` internally, `--format` and `--output` at the CLI) rather than persistent configuration defaults.
 - Baselines are repository-owned and committed separately from module defaults and rule configuration. Baseline entries record existing over-limit maxima, may not grow, new violations fail, and stale entries must fail until removed. Baselines are applied before the warning budget.
@@ -209,7 +237,7 @@ Bjarne will publish concise professor-style skills for engineering judgement, in
 
 - responsibility and scope of functions, methods and classes;
 - appropriate design patterns and composition;
-- preferring native language capabilities over reinvented utilities;
+- preferring native language capabilities over reinvented utilities, and suggesting native idioms only when type, version and semantic checks confirm equivalence;
 - avoiding duplication, unnecessary abstraction and speculative machinery, including keeping declared dependencies necessary and used;
 - avoiding multiline inlined programs, scripts and SQL queries in shell commands, workflow blocks, Makefile recipes, source strings and agent terminal commands;
 - keeping workflows and Makefile recipes to single standalone command invocations;
@@ -223,6 +251,7 @@ Skills are guidance and prevention; deterministic checks and actions remain the 
 - **Local CLI:** `bjarne review --root <repository>`.
 - **CI action:** `geo-gaussian/bjarne/actions/review@<tag>` as a composite action wrapping the same CLI.
 - **Reusable workflow:** `geo-gaussian/bjarne/.github/workflows/review.yaml@<tag>` as a job-level compatibility entry point.
+- **Scheduled review workflow:** `geo-gaussian/bjarne/.github/workflows/scheduled-review.yaml@<tag>` invoked by a per-repository schedule stub, defaulting to weekly and delegating ticket publishing to the `.github` findings publisher at a pinned immutable tag.
 - **Release schedule:** semantic-versioned immutable tags following `MODULES.md`; `v0.1.0` only after the CLI, Lizard adapter, default configuration, baselines and tests pass. Release notes record new rules, thresholds, adapter support and migration steps.
 
 ## 🧪 Pilots and rollout
@@ -234,8 +263,9 @@ Skills are guidance and prevention; deterministic checks and actions remain the 
 
 ## 🌱 Deferred decisions
 
-- Fallow integration and TypeScript/JavaScript graph analysis.
+- Fallow integration and TypeScript graph analysis.
 - Dependency-hygiene adapters and enabling `dependencies/unused` beyond its opt-in rule contract.
+- Native-idiom adapters beyond Go, TypeScript and Python, automatic native-idiom fixes and enabling `idioms/native-opportunity` by default.
 - Shell, Terraform/HCL and Pascal adapters.
 - AI/LLM code review services and automated code-review bots.
 - Automatic fix mode.
