@@ -4,6 +4,7 @@ spell-overrides:
     - Eduplicate
     - NLOC
     - SARIF
+    - TNNN
     - analyzer
     - analyzers
     - sarif
